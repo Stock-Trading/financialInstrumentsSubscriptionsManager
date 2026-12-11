@@ -3,8 +3,6 @@ package com.piotrgrochowiecki.manager.remote;
 import com.piotrgrochowiecki.manager.domain.exception.DataLoaderAlreadyRegisteredException;
 import com.piotrgrochowiecki.manager.domain.exception.DataLoaderNotFoundException;
 import com.piotrgrochowiecki.manager.domain.exception.InvalidDataLoaderUuidException;
-import com.piotrgrochowiecki.manager.domain.exception.ModelAlreadyExistsException;
-import com.piotrgrochowiecki.manager.domain.exception.NotFoundException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.*;
@@ -29,20 +27,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handle(e, HttpStatus.NOT_FOUND, ErrorCode.DATA_LOADER_NOT_FOUND, request);
     }
 
-    @ExceptionHandler(NotFoundException.class)
-    ResponseEntity<Object> handleNotFound(NotFoundException e, WebRequest request) {
-        return handle(e, HttpStatus.NOT_FOUND, ErrorCode.RESOURCE_NOT_FOUND, request);
-    }
-
     @ExceptionHandler(DataLoaderAlreadyRegisteredException.class)
     ResponseEntity<Object> handleDataLoaderAlreadyRegistered(DataLoaderAlreadyRegisteredException e,
                                                              WebRequest request) {
         return handle(e, HttpStatus.CONFLICT, ErrorCode.DATA_LOADER_ALREADY_REGISTERED, request);
-    }
-
-    @ExceptionHandler(ModelAlreadyExistsException.class)
-    ResponseEntity<Object> handleAlreadyExists(ModelAlreadyExistsException e, WebRequest request) {
-        return handle(e, HttpStatus.CONFLICT, ErrorCode.RESOURCE_ALREADY_EXISTS, request);
     }
 
     @ExceptionHandler(InvalidDataLoaderUuidException.class)

@@ -1,6 +1,6 @@
 package com.piotrgrochowiecki.manager.domain.exception;
 
-public class DataLoaderAlreadyRegisteredException extends ModelAlreadyExistsException {
+public class DataLoaderAlreadyRegisteredException extends DomainException {
 
     public DataLoaderAlreadyRegisteredException(String dataLoaderUuid) {
         super("Data loader with uuid " + dataLoaderUuid + " has already been registered");
