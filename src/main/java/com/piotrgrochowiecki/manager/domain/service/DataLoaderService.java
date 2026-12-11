@@ -1,6 +1,6 @@
 package com.piotrgrochowiecki.manager.domain.service;
 
-import com.piotrgrochowiecki.manager.domain.exception.DataLoaderServiceException;
+import com.piotrgrochowiecki.manager.domain.exception.IllegalModelStateException;
 import com.piotrgrochowiecki.manager.domain.model.DataLoaderModel;
 import com.piotrgrochowiecki.manager.domain.port.DataLoaderRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class DataLoaderService {
         return Optional.of(dataLoaderModel)
                 .filter(it -> Objects.nonNull(it.getId()))
                 .map(dataLoaderRepository::save)
-                .orElseThrow(() -> new DataLoaderServiceException("Cannot update Data Loader as its id is null"));
+                .orElseThrow(() -> new IllegalModelStateException("Cannot update Data Loader as its id is null"));
     }
 
 }

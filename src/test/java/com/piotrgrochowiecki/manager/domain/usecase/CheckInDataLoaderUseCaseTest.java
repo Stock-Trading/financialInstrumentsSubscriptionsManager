@@ -1,6 +1,6 @@
 package com.piotrgrochowiecki.manager.domain.usecase;
 
-import com.piotrgrochowiecki.manager.domain.exception.NotFoundException;
+import com.piotrgrochowiecki.manager.domain.exception.DataLoaderNotFoundException;
 import com.piotrgrochowiecki.manager.domain.model.DataLoaderModel;
 import com.piotrgrochowiecki.manager.domain.port.DataLoaderRepository;
 import com.piotrgrochowiecki.manager.domain.service.DataLoaderService;
@@ -156,16 +156,16 @@ class CheckInDataLoaderUseCaseTest {
     @DisplayName("""
             Given data loader does not exist in repository,
             when checking in data loader with non-existent uuid,
-            then should throw NotFoundException
+            then should throw DataLoaderNotFoundException
             """)
-    void should_throwNotFoundExceptionWhenDataLoaderNotFound() {
+    void should_throwDataLoaderNotFoundExceptionWhenDataLoaderNotFound() {
         String nonExistentUuid = UUID.randomUUID().toString();
 
         when(dataLoaderRepository.findByUuid(nonExistentUuid))
-                .thenThrow(new NotFoundException("No DataLoaderEntity found with uuid " + nonExistentUuid));
+                .thenThrow(new DataLoaderNotFoundException(nonExistentUuid));
 
-        NotFoundException exception = assertThrows(NotFoundException.class, () -> checkInDataLoaderUseCase.checkIn(nonExistentUuid));
-        assertThat(exception.getMessage()).contains("No DataLoaderEntity found with uuid");
+        DataLoaderNotFoundException exception = assertThrows(DataLoaderNotFoundException.class, () -> checkInDataLoaderUseCase.checkIn(nonExistentUuid));
+        assertThat(exception.getMessage()).contains("No data loader found with uuid");
 
         verify(dataLoaderRepository).findByUuid(nonExistentUuid);
         verify(timeService, never()).getInstantUTC();

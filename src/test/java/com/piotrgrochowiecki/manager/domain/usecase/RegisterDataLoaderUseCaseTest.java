@@ -1,6 +1,6 @@
 package com.piotrgrochowiecki.manager.domain.usecase;
 
-import com.piotrgrochowiecki.manager.domain.exception.ModelAlreadyExistsException;
+import com.piotrgrochowiecki.manager.domain.exception.DataLoaderAlreadyRegisteredException;
 import com.piotrgrochowiecki.manager.domain.model.DataLoaderModel;
 import com.piotrgrochowiecki.manager.domain.port.DataLoaderRepository;
 import com.piotrgrochowiecki.manager.domain.service.TimeService;
@@ -71,14 +71,14 @@ class RegisterDataLoaderUseCaseTest {
     @DisplayName("""
             Given data loader uuid already exists in repository,
             when registering data loader,
-            then should throw ModelAlreadyExistsException and never save
+            then should throw DataLoaderAlreadyRegisteredException and never save
             """)
-    void should_throwModelAlreadyExistsExceptionWhenUuidAlreadyRegistered() {
+    void should_throwDataLoaderAlreadyRegisteredExceptionWhenUuidAlreadyRegistered() {
         String dataLoaderUuid = UUID.randomUUID().toString();
 
         when(dataLoaderRepository.existsByUuid(dataLoaderUuid)).thenReturn(true);
 
-        ModelAlreadyExistsException exception = assertThrows(ModelAlreadyExistsException.class,
+        DataLoaderAlreadyRegisteredException exception = assertThrows(DataLoaderAlreadyRegisteredException.class,
                 () -> registerDataLoaderUseCase.register(dataLoaderUuid));
 
         assertThat(exception.getMessage()).contains(dataLoaderUuid);
