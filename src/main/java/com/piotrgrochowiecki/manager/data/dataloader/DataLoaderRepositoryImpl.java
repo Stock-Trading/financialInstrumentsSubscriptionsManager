@@ -15,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -24,6 +25,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Log4j2
 class DataLoaderRepositoryImpl implements DataLoaderRepository {
+
+    private static final String UNIQUE_VIOLATION_SQL_STATE = "23505";
 
     private final DataLoaderJpaRepository jpaRepository;
     private final DataLoaderEntityMapper mapper;
@@ -43,7 +46,10 @@ class DataLoaderRepositoryImpl implements DataLoaderRepository {
         try {
             savedEntity = jpaRepository.saveAndFlush(entityToBeSaved);
         } catch (DataIntegrityViolationException e) {
-            throw new DataLoaderAlreadyRegisteredException(dataLoaderModel.getUuid(), e);
+            if (isUuidUniqueViolation(e)) {
+                throw new DataLoaderAlreadyRegisteredException(dataLoaderModel.getUuid(), e);
+            }
+            throw e;
         }
         log.info("Saved data loader entity {}", savedEntity);
         return mapper.mapToDataLoaderModel(savedEntity);
@@ -118,6 +124,21 @@ class DataLoaderRepositoryImpl implements DataLoaderRepository {
     @Override
     public boolean existsByUuid(String dataLoaderUUUID) {
         return jpaRepository.existsByUuid(dataLoaderUUUID);
+    }
+
+    private static boolean isUuidUniqueViolation(DataIntegrityViolationException e) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sqlException
+                    && UNIQUE_VIOLATION_SQL_STATE.equals(sqlException.getSQLState())
+                    && sqlException.getMessage() != null
+                    && sqlException.getMessage().contains("Key (uuid)=")) {
+                return true;
+            }
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+        return false;
     }
 
 }
