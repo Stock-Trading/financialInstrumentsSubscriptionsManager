@@ -38,8 +38,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handle(e, HttpStatus.BAD_REQUEST, ErrorCode.INVALID_REQUEST, request);
     }
 
-    @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<Object> handleDataAccess(DataAccessException e, WebRequest request) {
+    @ExceptionHandler({DataAccessException.class, org.springframework.transaction.CannotCreateTransactionException.class})
+    ResponseEntity<Object> handleDataAccess(Exception e, WebRequest request) {
         log.error("Database access failure", e);
         return build(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.SERVICE_UNAVAILABLE,
                 "The service is temporarily unable to process the request", e, request);
@@ -58,8 +58,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
         if (response != null && response.getBody() instanceof ProblemDetail problemDetail
                 && (problemDetail.getProperties() == null || !problemDetail.getProperties().containsKey("code"))) {
-            problemDetail.setType(URI.create(ErrorCode.INVALID_REQUEST.typeUri()));
-            problemDetail.setProperty("code", ErrorCode.INVALID_REQUEST.name());
+            ErrorCode code = statusCode.value() == HttpStatus.SERVICE_UNAVAILABLE.value()
+                    ? ErrorCode.SERVICE_UNAVAILABLE
+                    : statusCode.is5xxServerError() ? ErrorCode.INTERNAL_ERROR : ErrorCode.INVALID_REQUEST;
+            problemDetail.setType(URI.create(code.typeUri()));
+            problemDetail.setProperty("code", code.name());
             problemDetail.setProperty("timestamp", Instant.now());
         }
         return response;
