@@ -213,6 +213,30 @@ GET /api/v1/internal/subscription/{dataLoaderUuid}
 }
 ```
 
+### Error Responses
+
+Errors are returned as RFC 9457 `application/problem+json`, produced by `remote/ApiExceptionHandler`:
+
+```json
+{
+  "type": "urn:problem-type:subscriptions-manager:data-loader-not-found",
+  "title": "Data loader not found",
+  "status": 404,
+  "detail": "No data loader found with uuid 123",
+  "instance": "/api/v1/internal/subscription/123",
+  "code": "DATA_LOADER_NOT_FOUND",
+  "timestamp": "2026-12-11T10:29:12Z"
+}
+```
+
+| Situation | HTTP | `code` |
+|---|---|---|
+| Data loader uuid unknown (check-in, subscriptions) | 404 | `DATA_LOADER_NOT_FOUND` |
+| Data loader already registered (also on concurrent registration) | 409 | `DATA_LOADER_ALREADY_REGISTERED` |
+| Blank uuid, malformed request, unsupported method/media type | 400/405/415 | `INVALID_REQUEST` |
+| Database unavailable | 503 | `SERVICE_UNAVAILABLE` |
+| Any other failure (no internal details exposed) | 500 | `INTERNAL_ERROR` |
+
 ### Testing Endpoints
 
 A Postman collection is included at `src/test/resources/Stock Trading - Subscriptions Manager.postman_collection.json` for easy API testing.

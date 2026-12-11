@@ -1,12 +1,14 @@
 package com.piotrgrochowiecki.manager.data.dataloader;
 
 import com.piotrgrochowiecki.manager.domain.component.DataLoaderParametersProvider;
-import com.piotrgrochowiecki.manager.domain.exception.NotFoundException;
+import com.piotrgrochowiecki.manager.domain.exception.DataLoaderAlreadyRegisteredException;
+import com.piotrgrochowiecki.manager.domain.exception.DataLoaderNotFoundException;
 import com.piotrgrochowiecki.manager.domain.model.DataLoaderModel;
 import com.piotrgrochowiecki.manager.domain.port.DataLoaderRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -37,7 +39,12 @@ class DataLoaderRepositoryImpl implements DataLoaderRepository {
     @Transactional
     public DataLoaderModel save(DataLoaderModel dataLoaderModel) {
         DataLoaderEntity entityToBeSaved = mapper.mapToDataLoaderEntity(dataLoaderModel);
-        DataLoaderEntity savedEntity = jpaRepository.save(entityToBeSaved);
+        DataLoaderEntity savedEntity;
+        try {
+            savedEntity = jpaRepository.saveAndFlush(entityToBeSaved);
+        } catch (DataIntegrityViolationException e) {
+            throw new DataLoaderAlreadyRegisteredException(dataLoaderModel.getUuid(), e);
+        }
         log.info("Saved data loader entity {}", savedEntity);
         return mapper.mapToDataLoaderModel(savedEntity);
     }
@@ -46,7 +53,7 @@ class DataLoaderRepositoryImpl implements DataLoaderRepository {
     public DataLoaderModel findByUuid(String dataLoaderUUID) {
         Optional<DataLoaderEntity> dataLoaderEntityOptional = jpaRepository.findByUuid(dataLoaderUUID);
         return mapper.mapToDataLoaderModel(dataLoaderEntityOptional.orElseThrow(
-                () -> new NotFoundException("No DataLoaderEntity found with uuid " + dataLoaderUUID))
+                () -> new DataLoaderNotFoundException(dataLoaderUUID))
         );
     }
 
