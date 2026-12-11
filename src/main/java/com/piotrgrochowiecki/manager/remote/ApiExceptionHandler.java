@@ -58,8 +58,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
         if (response != null && response.getBody() instanceof ProblemDetail problemDetail
                 && (problemDetail.getProperties() == null || !problemDetail.getProperties().containsKey("code"))) {
-            problemDetail.setType(URI.create(ErrorCode.INVALID_REQUEST.typeUri()));
-            problemDetail.setProperty("code", ErrorCode.INVALID_REQUEST.name());
+            ErrorCode code = statusCode.value() == HttpStatus.SERVICE_UNAVAILABLE.value()
+                    ? ErrorCode.SERVICE_UNAVAILABLE
+                    : statusCode.is5xxServerError() ? ErrorCode.INTERNAL_ERROR : ErrorCode.INVALID_REQUEST;
+            problemDetail.setType(URI.create(code.typeUri()));
+            problemDetail.setProperty("code", code.name());
             problemDetail.setProperty("timestamp", Instant.now());
         }
         return response;
