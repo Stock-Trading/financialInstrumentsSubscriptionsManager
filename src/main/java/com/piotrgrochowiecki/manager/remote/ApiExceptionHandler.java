@@ -38,7 +38,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handle(e, HttpStatus.BAD_REQUEST, ErrorCode.INVALID_REQUEST, request);
     }
 
-    @ExceptionHandler({DataAccessException.class, org.springframework.transaction.CannotCreateTransactionException.class})
+    @ExceptionHandler({org.springframework.dao.TransientDataAccessException.class,
+            org.springframework.dao.RecoverableDataAccessException.class,
+            org.springframework.dao.DataAccessResourceFailureException.class,
+            org.springframework.transaction.CannotCreateTransactionException.class})
     ResponseEntity<Object> handleDataAccess(Exception e, WebRequest request) {
         log.error("Database access failure", e);
         return build(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.SERVICE_UNAVAILABLE,
